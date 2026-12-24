@@ -20,20 +20,16 @@ jobs:
         distribution: 'temurin'
         cache: gradle
     
-    - name: Build with Gradle
-      working-directory: wifi_hacker
+    - name: Download Gradle Wrapper JAR
+      working-directory: wifi_hacker/gradle/wrapper
       run: |
-        echo "Current directory: $(pwd)"
-        echo "Files in directory:"
-        ls -la
-        echo "gradlew:"
-        file gradlew
-        echo "gradle-wrapper.jar:"
-        file gradle/wrapper/gradle-wrapper.jar
-        cat gradle/wrapper/gradle-wrapper.properties
-        ./gradlew --version
+        echo "Downloading gradle-wrapper.jar..."
+        curl -L -o gradle-wrapper.jar https://raw.githubusercontent.com/gradle/gradle/v8.2.0/gradle/wrapper/gradle-wrapper.jar
+        ls -la gradle-wrapper.jar
+        file gradle-wrapper.jar
+        echo "Content type: $(file -b --mime-type gradle-wrapper.jar)"
     
-    - name: Build APK
+    - name: Build with Gradle
       working-directory: wifi_hacker
       run: ./gradlew assembleDebug --no-daemon
     
