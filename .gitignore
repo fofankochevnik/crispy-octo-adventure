@@ -1,0 +1,44 @@
+# Build files
+build/
+*/build/
+*.apk
+*.aab
+*/outputs/
+*/intermediates/
+*/generated/
+
+# Native build
+libwifi_native.so
+build-*/
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.DS_Store
+
+# Gradle
+.gradle/
+local.properties
+
+# OS
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+logs/
+
+# Temporary
+*.tmp
+*.bak
+
+# Termux
+TERMUX_VERSION
+.termux/
+
+# PCAP files (large)
+*.pcap
+*.pcapng

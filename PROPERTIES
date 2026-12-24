@@ -1,0 +1,26 @@
+# Project Properties
+# ZTE WiFi Hacker
+
+name=ZTE WiFi Hacker
+version=1.0.0
+android_sdk_min=24
+android_sdk_target=34
+android_compile_sdk=34
+native_lib_name=wifi_native
+cli_tool_name=wifi_captor
+
+# Build configurations
+build_type=debug
+release_name=wifi_hacker-release
+
+# Dependencies
+ndk_version=25.2.9519653
+gradle_version=8.2
+kotlin_version=1.9.20
+androidx_core=1.12.0
+androidx_material=1.11.0
+
+# Device requirements
+chip=MediaTek CONSYS_6771 (MT6631)
+kernel=4.4.146+
+root_required=true
