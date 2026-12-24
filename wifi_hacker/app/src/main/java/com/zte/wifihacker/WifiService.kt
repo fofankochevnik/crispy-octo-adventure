@@ -8,6 +8,7 @@ import android.os.IBinder
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import com.zte.wifihacker.interfaces.Logger
+import com.zte.wifihacker.utils.AdvancedLogger
 import java.lang.ref.WeakReference
 
 /**
@@ -21,6 +22,15 @@ class WifiService : Service() {
         private const val CHANNEL_ID = "wifi_hacker_service"
         private const val NOTIFICATION_TITLE = "WiFi Hacker"
         private const val NOTIFICATION_TEXT = "Работает в фоновом режиме"
+
+        fun startService(context: Context) {
+            val intent = Intent(context, WifiService::class.java)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                context.startForegroundService(intent)
+            } else {
+                context.startService(intent)
+            }
+        }
     }
     
     private val logger = AdvancedLogger(TAG)
@@ -81,17 +91,5 @@ class WifiService : Service() {
         super.onDestroy()
         logger.info("WifiService уничтожен")
         isForeground = false
-    }
-    
-    /**
-     * Старт сервис из outside.
-     */
-    fun startService(context: Context) {
-        val intent = Intent(context, WifiService::class.java)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            context.startForegroundService(intent)
-        } else {
-            context.startService(intent)
-        }
     }
 }

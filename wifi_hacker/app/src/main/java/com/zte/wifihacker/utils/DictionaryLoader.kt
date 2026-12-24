@@ -24,7 +24,7 @@ object DictionaryLoader {
             BufferedReader(InputStreamReader(inputStream)).use { reader ->
                 var line: String?
                 while (reader.readLine().also { line = it } != null) {
-                    val cleaned = line.trim().removeSurrounding("\"").removeSurrounding("'")
+                    val cleaned = line?.trim()?.removeSurrounding("\"")?.removeSurrounding("'") ?: continue
                     if (cleaned.isNotEmpty()) {
                         words.add(cleaned.lowercase())
                     }

@@ -1,7 +1,6 @@
 package com.zte.wifihacker
 
 import android.util.Log
-import com.zte.wifihacker.wifi_native.*
 
 object WifiNative {
     

@@ -5,13 +5,14 @@ import android.net.wifi.WifiManager
 import android.os.ParcelFileDescriptor
 import android.util.Log
 import com.zte.wifihacker.interfaces.Logger
+import com.zte.wifihacker.utils.AdvancedLogger
 import java.io.Closeable
 
 /**
  * Адаптер для управления радиомодулем через radiotap0.
  * Обеспечивает switch to monitor mode и чтение пакетов.
  */
-class NetworkAdapter(private val context: Context) : interfaces.NetworkAdapter {
+class NetworkAdapter(private val context: Context) : com.zte.wifihacker.interfaces.NetworkAdapter {
     
     companion object {
         private const val TAG = "NetworkAdapter"
@@ -66,7 +67,7 @@ class NetworkAdapter(private val context: Context) : interfaces.NetworkAdapter {
             
             logger.success("Режим мониторинга активирован")
             isMonitorMode = true
-            return Result.success(ParcelFileDescriptor.fromAndroidBuffer(java.nio.ByteBuffer.allocateDirect(65536)))
+            return Result.failure(UnsupportedOperationException("Monitor mode requires native implementation"))
         } catch (e: Exception) {
             logger.error("Ошибка переключения в monitor: ${e.message}")
             e.printStackTrace()
@@ -88,13 +89,14 @@ class NetworkAdapter(private val context: Context) : interfaces.NetworkAdapter {
         }
     }
     
-    override fun stop() {
-        try {
+    override fun stop(): Boolean {
+        return try {
             logger.info("Остановка NetworkAdapter")
             isMonitorMode = false
-            // Закрыть file descriptor если открыт
+            true
         } catch (e: Exception) {
             logger.error("Ошибка остановки: ${e.message}")
+            false
         }
     }
     

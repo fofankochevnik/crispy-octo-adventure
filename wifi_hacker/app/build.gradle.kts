@@ -36,6 +36,7 @@ android {
 
     buildFeatures {
         prefab = true
+        viewBinding = true
     }
 
     sourceSets {

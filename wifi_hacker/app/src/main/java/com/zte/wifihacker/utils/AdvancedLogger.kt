@@ -1,13 +1,14 @@
 package com.zte.wifihacker.utils
 
 import android.util.Log
+import com.zte.wifihacker.interfaces.Logger
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.CopyOnWriteArrayList
 
 /**
  * Продвинутый логгер с сохранением в файл и памятью.
  */
-class AdvancedLogger(private val tag: String = "WiFiHacker") : interfaces.Logger {
+class AdvancedLogger(private val tag: String = "WiFiHacker") : Logger {
     
     companion object {
         private const val TAG = "AdvancedLogger"
@@ -20,7 +21,7 @@ class AdvancedLogger(private val tag: String = "WiFiHacker") : interfaces.Logger
     private val logPath = ""
     
     interface LogCallback {
-        fun onLog(message: String, level: Log.Level)
+        fun onLog(message: String, level: Int)
     }
     
     fun registerCallback(callback: LogCallback) {

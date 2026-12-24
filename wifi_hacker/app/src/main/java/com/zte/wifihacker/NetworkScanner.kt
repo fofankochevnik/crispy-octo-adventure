@@ -1,5 +1,6 @@
 package com.zte.wifihacker
 
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.net.wifi.WifiManager
 import android.os.Build
@@ -7,6 +8,7 @@ import android.util.Log
 import com.zte.wifihacker.interfaces.Logger
 import com.zte.wifihacker.interfaces.WifiScanner
 import com.zte.wifihacker.models.NetworkInfo
+import com.zte.wifihacker.utils.AdvancedLogger
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -59,8 +61,6 @@ class NetworkScanner(private val context: Context) : WifiScanner {
             
             wifiManager = contextRef.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
             wifiManager?.run {
-                // Подготовка к сканированию
-                scanSsid = null // Сканировать все
                 isWifiEnabled = true
             }
             
@@ -69,7 +69,10 @@ class NetworkScanner(private val context: Context) : WifiScanner {
                 override fun onReceive(context: Context?, intent: android.content.Intent?) {
                     if (intent?.action == WifiManager.SCAN_RESULTS_AVAILABLE_ACTION) {
                         scanResults(contextRef)
-                        this@NetworkScanner.unregisterReceiver(this)
+                        try {
+                            context?.unregisterReceiver(this)
+                        } catch (_: Exception) {
+                        }
                     }
                 }
             }
@@ -95,11 +98,22 @@ class NetworkScanner(private val context: Context) : WifiScanner {
             
             // Уведомляем всех подписчиков
             synchronized(callbacks) {
-                callbacks.forEach { callback ->
-                    try {
-                        callback(networks.random())
-                    } catch (e: Exception) {
-                        logger.error("Ошибка в callback: ${e.message}")
+                if (networks.isNotEmpty()) {
+                    val result = networks.random()
+                    val info = NetworkInfo(
+                        bssid = result.BSSID ?: "",
+                        ssid = result.SSID?.ifEmpty { "Unknown" } ?: "Unknown",
+                        signalLevel = result.level,
+                        frequency = result.frequency,
+                        security = result.capabilities ?: "",
+                        channel = result.frequency
+                    )
+                    callbacks.forEach { callback ->
+                        try {
+                            callback(info)
+                        } catch (e: Exception) {
+                            logger.error("Ошибка в callback: ${e.message}")
+                        }
                     }
                 }
             }
@@ -108,21 +122,22 @@ class NetworkScanner(private val context: Context) : WifiScanner {
         }
     }
     
-    override fun stopScan() {
+    override fun stopScan(): Boolean {
         logger.phase("SCAN_STOP", "Остановка сканирования")
         _state.value = WifiScannerState.IDLE
+        return true
     }
     
     override fun getNetworks(): List<NetworkInfo> {
         val wifiManager = wifiManager ?: return emptyList()
         return wifiManager.scanResults?.map { result ->
             NetworkInfo(
-                bssid = result.bssid,
-                ssid = result.ssid.ifEmpty { "Unknown" },
+                bssid = result.BSSID ?: "",
+                ssid = result.SSID?.ifEmpty { "Unknown" } ?: "Unknown",
                 signalLevel = result.level,
                 frequency = result.frequency,
-                security = result.levelToString(),
-                channel = result.level
+                security = result.capabilities ?: "",
+                channel = result.frequency
             )
         } ?: emptyList()
     }
@@ -139,7 +154,7 @@ class NetworkScanner(private val context: Context) : WifiScanner {
         }
     }
     
-    override fun close() {
+    fun close() {
         scope.cancel()
     }
 }

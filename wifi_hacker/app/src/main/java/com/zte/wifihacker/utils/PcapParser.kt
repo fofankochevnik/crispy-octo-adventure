@@ -9,14 +9,12 @@ import java.util.regex.Pattern
  */
 object PcapParser {
     
-    companion object {
-        private const val WPA_MAGIC = "WPA/3"
-        private const val DLT_RAW = 1
-        
-        private val linePattern = Pattern.compile(
-            "^\\d+:\\s+(\\w+)\\s+(\\S+)\\s+(\\d+)\\s+(\\S+)\\s+(\\S+)\\s+\\(eth\\d+\\)\\s+(.*)$"
-        )
-    }
+    private const val WPA_MAGIC = "WPA/3"
+    private const val DLT_RAW = 1
+    
+    private val linePattern = Pattern.compile(
+        "^\\d+:\\s+(\\w+)\\s+(\\S+)\\s+(\\d+)\\s+(\\S+)\\s+(\\S+)\\s+\\(eth\\d+\\)\\s+(.*)$"
+    )
     
     /**
      * Парсинг pcap файла на чтение построчно.
@@ -30,7 +28,8 @@ object PcapParser {
             BufferedReader(FileReader(filePath)).use { reader ->
                 var line: String?
                 while (reader.readLine().also { line = it } != null) {
-                    val match = linePattern.matcher(line).toPattern().matcher(line)
+                    val currentLine = line ?: continue
+                    val match = linePattern.matcher(currentLine)
                     if (!match.find()) continue
                     
                     val timestamp = match.group(1)

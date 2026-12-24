@@ -9,6 +9,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import android.view.LayoutInflater
 import android.view.View
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -32,10 +33,7 @@ import kotlinx.coroutines.flow.collectLatest
 /**
  * Основная активити приложения.
  */
-class MainActivity : AppCompatActivity(), 
-    Logger, 
-    com.zte.wifihacker.interfaces.WifiScanner,
-    com.zte.wifihacker.interfaces.WifiAttacker {
+class MainActivity : AppCompatActivity(), Logger {
     
     companion object {
         private const val TAG = "MainActivity"
@@ -47,6 +45,7 @@ class MainActivity : AppCompatActivity(),
     private var networkScanner: WifiScanner? = null
     private var isSchoolModeActive = false
     private var currentNetwork: NetworkInfo? = null
+    private val networkCallback: (NetworkInfo) -> Unit = { onNetworkDetected(it) }
     
     private val permissionsLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -83,7 +82,7 @@ class MainActivity : AppCompatActivity(),
         super.onDestroy()
         scope.cancel()
         networkAdapter?.close()
-        networkScanner?.unregisterCallback(this)
+        networkScanner?.unregisterCallback(networkCallback)
     }
     
     private fun setupUI() {
@@ -145,7 +144,7 @@ class MainActivity : AppCompatActivity(),
             networkScanner = NetworkScanner(applicationContext)
         }
         
-        networkScanner?.registerCallback(this)
+        networkScanner?.registerCallback(networkCallback)
         networkScanner?.startScan()
         
         updateProgress(true)
@@ -172,32 +171,38 @@ class MainActivity : AppCompatActivity(),
     
     // Callbacks
     
-    override fun onNetworkDetected(network: NetworkInfo) {
+    override fun info(message: String) = onLog(message)
+    override fun warning(message: String) = onLog("WARN: $message")
+    override fun error(message: String) = onLog("ERROR: $message")
+    override fun success(message: String) = onLog("OK: $message")
+    override fun phase(phaseName: String, message: String) = onPhase(phaseName, message)
+
+    fun onNetworkDetected(network: NetworkInfo) {
         updateNetworkList(network)
     }
     
-    override fun onLog(message: String) {
+    fun onLog(message: String) {
         MAIN_HANDLER.post {
-            binding.tvLogText?.text = "${binding.tvLogText?.text ?: ""}\n$message"
+            binding.tvStatus.text = "${binding.tvStatus.text}\n$message"
         }
     }
     
-    override fun onPhase(phase: String, message: String) {
+    fun onPhase(phase: String, message: String) {
         MAIN_HANDLER.post {
-            binding.tvLogText?.text = "${binding.tvLogText?.text ?: ""}\n>>> $phase: $message"
+            binding.tvStatus.text = "${binding.tvStatus.text}\n>>> $phase: $message"
         }
     }
     
-    override fun onProgress(scanned: Int, total: Int, status: String) {
+    fun onProgress(scanned: Int, total: Int, status: String) {
         MAIN_HANDLER.post {
-            binding.tvLogText?.text = "${binding.tvLogText?.text ?: ""}\nСканировано: $scanned/$total - $status"
+            binding.tvStatus.text = "${binding.tvStatus.text}\nСканировано: $scanned/$total - $status"
         }
     }
     
-    override fun onResult(title: String, content: String) {
+    fun onResult(title: String, content: String) {
         MAIN_HANDLER.post {
             val message = "$title\n\n$content"
-            binding.tvLogText?.text = "${binding.tvLogText?.text ?: ""}\n$х"
+            binding.tvStatus.text = "${binding.tvStatus.text}\n$message"
             Toast.makeText(this, message, Toast.LENGTH_LONG).show()
         }
     }
@@ -208,7 +213,7 @@ class MainActivity : AppCompatActivity(),
     }
     
     private fun updateProgress(isScanning: Boolean) {
-        binding.btnScanNetwork.text = if (isScanning) "Стоп" else "Сканировать"
+        binding.btnScanNetworks.text = if (isScanning) "Стоп" else "Сканировать"
     }
 }
 

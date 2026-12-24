@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import android.widget.Toast
+import androidx.activity.addCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -26,7 +27,8 @@ class SchoolMode : AppCompatActivity(), Logger {
     
     private lateinit var binding: ActivitySchoolBinding
     private var networkAdapter: NetworkAdapter? = null
-    private var wifiAttacker: WifiAttacker? = null
+    private var wifiAttacker: DictionaryAttacker? = null
+    private var isAttackRunning = false
     
     private val targetNetworks = mutableListOf<NetworkInfo>()
     private val selectedNetworkIndex = 0
@@ -51,12 +53,11 @@ class SchoolMode : AppCompatActivity(), Logger {
     private fun setupUI() {
         // Скрываем прогресс бар по умолчанию
         binding.progressBar.visibility = android.view.View.GONE
-        binding.scrollView.visibility = android.view.View.VISIBLE
         
         // Запрещаем back button пока не закончится работа
         onBackPressedDispatcher.addCallback(this) {
-            if (wifiAttacker?.isCapturing == true) {
-                Toast.makeText(this, "Завершите текущую атаку", Toast.LENGTH_SHORT).show()
+            if (isAttackRunning) {
+                Toast.makeText(this@SchoolMode, "Завершите текущую атаку", Toast.LENGTH_SHORT).show()
                 return@addCallback
             }
             finish()
@@ -88,11 +89,10 @@ class SchoolMode : AppCompatActivity(), Logger {
         
         val network = targetNetworks[selectedNetworkIndex]
         
-        // Обновляем UI
+        isAttackRunning = true
         binding.btnStart.visibility = android.view.View.GONE
         binding.btnStop.visibility = android.view.View.VISIBLE
         binding.progressBar.visibility = android.view.View.VISIBLE
-        binding.scrollView.visibility = android.view.View.GONE
         
         // Логирование
         log("Начало атаки: ${network.ssid} (${network.bssid})")
@@ -104,11 +104,11 @@ class SchoolMode : AppCompatActivity(), Logger {
     private fun stopAttack() {
         // Остановка
         wifiAttacker?.stopAttack()
+        isAttackRunning = false
         
         binding.btnStart.visibility = android.view.View.VISIBLE
         binding.btnStop.visibility = android.view.View.GONE
         binding.progressBar.visibility = android.view.View.GONE
-        binding.scrollView.visibility = android.view.View.VISIBLE
         
         log("Атака остановлена")
     }
@@ -148,10 +148,10 @@ class SchoolMode : AppCompatActivity(), Logger {
                         updateProgress(100, "Готово!")
                         log("Атака завершена успешно!")
                         
+                        isAttackRunning = false
                         binding.btnStart.visibility = android.view.View.VISIBLE
                         binding.btnStop.visibility = android.view.View.GONE
                         binding.progressBar.visibility = android.view.View.GONE
-                        binding.scrollView.visibility = android.view.View.VISIBLE
                     }
                 } catch (e: Exception) {
                     log("Ошибка: ${e.message}")
@@ -165,7 +165,13 @@ class SchoolMode : AppCompatActivity(), Logger {
         binding.tvProgressStatus.text = status
     }
     
-    override fun onLog(message: String) {
+    override fun info(message: String) = onLog(message)
+    override fun warning(message: String) = onLog("WARN: $message")
+    override fun error(message: String) = onLog("ERROR: $message")
+    override fun success(message: String) = onLog("OK: $message")
+    override fun phase(phaseName: String, message: String) = onLog(">>> $phaseName: $message")
+
+    fun onLog(message: String) {
         android.os.Handler(android.os.Looper.getMainLooper()).post {
             binding.tvLogText.text = "${binding.tvLogText.text ?: ""}\n$message"
         }
@@ -175,18 +181,9 @@ class SchoolMode : AppCompatActivity(), Logger {
         onLog(message)
     }
     
-    override fun onBackPressed() {
-        if (wifiAttacker?.isCapturing == true) {
-            Toast.makeText(this, "Завершите текущую атаку", Toast.LENGTH_SHORT).show()
-            return
-        }
-        super.onBackPressed()
-    }
-    
     override fun onDestroy() {
         super.onDestroy()
         networkAdapter?.close()
-        wifiAttacker?.close()
     }
 }
 
@@ -198,9 +195,9 @@ class TargetNetworkAdapter(
 ) : RecyclerView.Adapter<TargetNetworkAdapter.NetworkViewHolder>() {
     
     inner class NetworkViewHolder(itemView: android.view.View) : RecyclerView.ViewHolder(itemView) {
-        val tvSsid: androidx.appcompat.widget.AppCompatTextView = itemView.findViewById(android.R.id.text1)
-        val tvBssid: androidx.appcompat.widget.AppCompatTextView = itemView.findViewById(android.R.id.text2)
-        val tvSignal: androidx.appcompat.widget.AppCompatTextView = itemView.findViewById(android.R.id.message)
+        val tvSsid: androidx.appcompat.widget.AppCompatTextView = itemView.findViewById(R.id.tvSsid)
+        val tvBssid: androidx.appcompat.widget.AppCompatTextView = itemView.findViewById(R.id.tvBssid)
+        val tvSignal: androidx.appcompat.widget.AppCompatTextView = itemView.findViewById(R.id.tvSignal)
     }
     
     override fun onCreateViewHolder(parent: android.view.ViewGroup, viewType: Int): NetworkViewHolder {

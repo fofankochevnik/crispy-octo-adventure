@@ -1,7 +1,6 @@
 package com.zte.wifihacker
 
 import android.util.Log
-import com.zte.wifihacker.wifi_native.*
 
 /**
  * JNI Wrappers для native библиотеки
@@ -43,7 +42,7 @@ object JNIWrappers {
 }
 
 // Native struct definitions for Java bindings
-external interface wifi_handshake_t {
+interface wifi_handshake_t {
     val state: wifi_handshake_state_t
     val ssid: String
     val anonce: ByteArray

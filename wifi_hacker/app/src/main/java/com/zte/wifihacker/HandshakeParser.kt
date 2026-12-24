@@ -28,8 +28,9 @@ class HandshakeParser {
     }
     
     fun parseHandshake(packets: List<PacketInfo>): HandshakeResult? {
-        val anonce = findNonces(packets)?.first?.sender?.anonce
-        val snonce = findNonces(packets)?.second?.sender?.snonce
+        val nonces = findNonces(packets)
+        val anonce = nonces?.first
+        val snonce = nonces?.second
         
         if (anonce == null || snonce == null) {
             Log.w(TAG, "Could not find nonces")

@@ -1,5 +1,6 @@
 package com.zte.wifihacker.models
 
+import com.zte.wifihacker.R
 import java.io.Serializable
 
 /**

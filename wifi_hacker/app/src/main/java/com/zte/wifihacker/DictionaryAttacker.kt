@@ -23,6 +23,7 @@ class DictionaryAttacker(private val context: Context) {
     private var isRunning = false
     private var progressHandler: Handler? = null
     private var receiver: BroadcastReceiver? = null
+    private var attackThread: Thread? = null
     
     init {
         progressHandler = Handler(Looper.getMainLooper())
@@ -39,7 +40,7 @@ class DictionaryAttacker(private val context: Context) {
             java.io.BufferedReader(java.io.InputStreamReader(inputStream)).use { reader ->
                 var line: String?
                 while (reader.readLine().also { line = it } != null) {
-                    val cleaned = line.trim().removeSurrounding("\"").removeSurrounding("'")
+                    val cleaned = line?.trim()?.removeSurrounding("\"")?.removeSurrounding("'") ?: continue
                     if (cleaned.isNotEmpty()) {
                         words.add(cleaned.lowercase())
                     }
