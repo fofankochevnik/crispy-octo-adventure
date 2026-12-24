@@ -2,6 +2,15 @@
 
 Wi-Fi хакер для устройств MediaTek (CONSYS_6771 / MT6631)
 
+## 🚀 New Features (v2.0)
+
+- **Режим "Школа"** - автоматическая 3-х фазная атака:
+  1. Deauth attack - разрушаем связь клиента
+  2. PMKID discovery - получаем PMKID из beacon
+  3. Dictionary attack - перебор паролей
+- **Tabbed UI** - Material 3 дизайн
+- **Advanced logging** - real-time статус и логи
+
 ## Возможности
 
 - **Monitor mode** через radiotap0 (полный захват кадров)
