@@ -32,4 +32,6 @@
     <!-- Card -->
     <color name="cardPrimary">#FFFFFF</color>
     <color name="cardSecondary">#EEEEEE</color>
+    <color name="on_surface_variant">#757575</color>
+    <color name="primary_dark">#513A76</color>
 </resources>
