@@ -2,9 +2,9 @@ name: Build and Release
 
 on:
   push:
-    branches: [ master ]
+    branches: [ master, build-apk ]
   pull_request:
-    branches: [ master ]
+    branches: [ master, build-apk ]
 
 jobs:
   build:
