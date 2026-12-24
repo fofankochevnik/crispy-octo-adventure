@@ -32,7 +32,6 @@
 
         <service
             android:name=".WifiService"
-            android:foregroundServiceType="none"
             android:exported="false" />
 
         <receiver
