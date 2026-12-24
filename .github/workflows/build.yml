@@ -23,11 +23,10 @@ jobs:
     - name: Download Gradle Wrapper JAR
       working-directory: wifi_hacker/gradle/wrapper
       run: |
-        echo "Downloading gradle-wrapper.jar..."
-        curl -L -o gradle-wrapper.jar https://raw.githubusercontent.com/gradle/gradle/v8.2.0/gradle/wrapper/gradle-wrapper.jar
+        echo "Downloading gradle-wrapper.jar from Gradle v8.2.0..."
+        wget -q -O gradle-wrapper.jar https://github.com/gradle/gradle/raw/v8.2.0/gradle/wrapper/gradle-wrapper.jar
         ls -la gradle-wrapper.jar
-        file gradle-wrapper.jar
-        echo "Content type: $(file -b --mime-type gradle-wrapper.jar)"
+        echo "MD5: $(md5sum gradle-wrapper.jar | cut -d' ' -f1)"
     
     - name: Build with Gradle
       working-directory: wifi_hacker
