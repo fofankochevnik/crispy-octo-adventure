@@ -81,7 +81,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:hint="BSSID (опционально)"
-                        android:inputType="textCapChars"
+                        android:inputType="textCapCharacters"
                         android:textSize="12sp" />
 
                 </com.google.android.material.textfield.TextInputLayout>
@@ -281,7 +281,7 @@
                 <!-- Progress Bar -->
                 <ProgressBar
                     android:id="@+id/progressBar"
-                    style="?attr.progressBarStyleHorizontal"
+                    style="?android:attr/progressBarStyleHorizontal"
                     android:layout_width="match_parent"
                     android:layout_height="8dp"
                     android:max="100"

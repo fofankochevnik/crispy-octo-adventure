@@ -1,4 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">WiFi Hacker</string>
+    <string name="school_mode_title">School Mode</string>
+    <string-array name="timeout_values">
+        <item>10s</item>
+        <item>30s</item>
+        <item>60s</item>
+        <item>120s</item>
+        <item>300s</item>
+    </string-array>
 </resources>
