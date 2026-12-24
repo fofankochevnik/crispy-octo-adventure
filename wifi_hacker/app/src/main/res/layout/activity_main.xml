@@ -73,7 +73,7 @@
                     android:layout_height="wrap_content"
                     android:text="Готов к сканированию"
                     android:textSize="12sp"
-                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textColor="@color/on_surface_variant"
                     android:padding="12dp" />
 
             </com.google.android.material.card.MaterialCardView>

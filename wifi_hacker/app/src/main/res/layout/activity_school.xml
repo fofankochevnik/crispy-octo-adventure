@@ -53,9 +53,9 @@
                 android:id="@+id/tvInstructions"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="1. Выберите сеть из списка\n2. Подключитесь к ней\n3. Нажмите \"Начать\"\n\nПротокол WPA-PSK будет взломан автоматически."
+                android:text="1. Выберите сеть из списка\n2. Подключитесь к ней\n3. Нажмите &quot;Начать&quot;\n\nПротокол WPA-PSK будет взломан автоматически."
                 android:textSize="14sp"
-                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textColor="@color/on_surface_variant"
                 android:gravity="center"
                 android:layout_marginBottom="24dp" />
 
@@ -140,7 +140,7 @@
                     android:id="@+id/tvLogText"
                     android:layout_width="match_parent"
                     android:layout_height="150dp"
-                    android:background="?attr/colorSurfaceVariant"
+                    android:background="@color/colorSurfaceVariant"
                     android:textColor="?attr/colorOnSurface"
                     android:textSize="12sp"
                     android:padding="12dp"
