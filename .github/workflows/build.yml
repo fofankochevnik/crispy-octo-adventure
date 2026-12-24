@@ -22,7 +22,7 @@ jobs:
     
     - name: Make gradlew executable
       working-directory: wifi_hacker
-      run: chmod +x gradlew gradlew.bat
+      run: chmod +x gradlew
     
     - name: Build with Gradle
       working-directory: wifi_hacker
