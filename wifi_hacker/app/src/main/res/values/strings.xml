@@ -1,12 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">WiFi Hacker</string>
-    <string name="school_mode_title">School Mode</string>
-    <string-array name="timeout_values">
-        <item>10s</item>
-        <item>30s</item>
-        <item>60s</item>
-        <item>120s</item>
-        <item>300s</item>
-    </string-array>
+    
+    <!-- Main -->
+    <string name="scan_networks">Сканировать сети</string>
+    <string name="stop">Стоп</string>
+    <string name="school_mode">Режим Школа</string>
+    <string name="attack_mode">Атака</string>
+    <string name="selected_network">Выбранная сеть</string>
+    <string name="select_and_attack">Выбрать сеть и атаковать</string>
+    <string name="view_logs">Просмотр логов</string>
+    <string name="clear_logs">Очистить логи</string>
+    <string name="reset">Сбросить все</string>
+    
+    <!-- School Mode -->
+    <string name="school_mode_title">Режим Школа</string>
+    <string name="school_mode_instructions">
+        1. Выберите сеть из списка\n
+        2. Подключитесь к ней\n
+        3. Нажмите \"Начать\"\n\n
+        Протокол WPA-PSK будет взломан автоматически.
+    </string>
+    <string name="school_mode_ready">Готов к работе</string>
+    <string name="school_mode_start">Начать</string>
+    <string name="school_mode_stop">Стоп</string>
+    
+    <!-- Permissions -->
+    <string name="permission_rationale_wifi">
+        Для работы приложения нужен доступ к WiFi
+    </string>
+    <string name="permission_denied">Разрешение отклонено</string>
+    
+    <!-- Status -->
+    <string name="status_scanning">Сканирование сетей...</string>
+    <string name="status_ready">Готов к сканированию</string>
+    <string name="status_attacking">Атака запущена...</string>
+    <string name="status_complete">Готово</string>
+    
+    <!-- Messages -->
+    <string name="message_no_networks">Сетей не найдено</string>
+    <string name="message_connection_error">Ошибка подключения</string>
+    <string name="message_success">Успешно!</string>
+    <string name="message_failed">Не удалось</string>
 </resources>

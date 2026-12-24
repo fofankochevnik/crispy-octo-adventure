@@ -1,12 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="primary">#6200EE</color>
-    <color name="primary_dark">#3700B3</color>
-    <color name="accent">#03DAC5</color>
-    <color name="colorPrimary">#6200EE</color>
+    <!-- Primary colors -->
+    <color name="colorPrimary">#6750A4</color>
+    <color name="colorPrimaryDark">#513A76</color>
+    <color name="colorPrimaryLight">#8C74CD</color>
+
+    <!-- Secondary colors -->
+    <color name="colorSecondary">#03DAC5</color>
+    <color name="colorSecondaryDark">#018786</color>
+
+    <!-- Surface colors -->
+    <color name="colorSurface">#FFFFFF</color>
+    <color name="colorSurfaceVariant">#EEEEEE</color>
+
+    <!-- Text colors -->
+    <color name="colorOnSurface">#000000</color>
+    <color name="colorOnSurfaceVariant">#757575</color>
+
+    <!-- Accent colors -->
     <color name="colorAccent">#03DAC5</color>
-    <color name="colorSurfaceVariant">#E7E0EC</color>
-    <color name="on_surface_variant">#49454F</color>
-    <color name="white">#FFFFFF</color>
-    <color name="on_primary">#FFFFFF</color>
+
+    <!-- Status colors -->
+    <color name="colorSuccess">#4CAF50</color>
+    <color name="colorWarning">#FF9800</color>
+    <color name="colorError">#F44336</color>
+
+    <!-- Background -->
+    <color name="backgroundPrimary">#F5F5F5</color>
+    <color name="backgroundSecondary">#FFFFFF</color>
+
+    <!-- Card -->
+    <color name="cardPrimary">#FFFFFF</color>
+    <color name="cardSecondary">#EEEEEE</color>
 </resources>

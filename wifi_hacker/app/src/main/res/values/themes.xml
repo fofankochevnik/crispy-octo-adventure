@@ -1,8 +1,66 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.WiFiHacker" parent="Theme.MaterialComponents.DayNight.DarkActionBar">
-        <item name="colorPrimary">@color/primary</item>
-        <item name="colorPrimaryDark">@color/primary_dark</item>
-        <item name="colorAccent">@color/accent</item>
+
+    <style name="Theme.WiFiHacker" parent="Theme.Material3.Light.NoActionBar">
+        <!-- Primary brand color -->
+        <item name="colorPrimary">#6750A4</item>
+        <item name="colorPrimaryVariant">#513A76</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+
+        <!-- Secondary brand color -->
+        <item name="colorSecondary">#03DAC5</item>
+        <item name="colorSecondaryVariant">#018786</item>
+        <item name="colorOnSecondary">@android:color/black</item>
+
+        <!-- Status bar color -->
+        <item name="android:statusBarColor">@color/colorPrimary</item>
+
+        <!-- Surface color -->
+        <item name="colorSurface">@android:color/white</item>
+        <item name="colorOnSurface">@android:color/black</item>
+        <item name="colorSurfaceVariant">@android:color/white</item>
+        <item name="colorOnSurfaceVariant">@android:color/black</item>
+
+        <!-- Outline -->
+        <item name="colorOutline">#707070</item>
+        <item name="colorOnOutline">@android:color/black</item>
+
+        <!-- Error -->
+        <item name="colorError">#B3261E</item>
+        <item name="colorOnError">@android:color/white</item>
+
+        <!-- Success -->
+        <item name="colorSuccess">#2E7D32</item>
+
+        <!-- Warning -->
+        <item name="colorWarning">#F9A825</item>
+
+        <!-- Typography -->
+        <item name="android:textColorPrimary">@android:color/black</item>
+        <item name="android:textColorSecondary">@android:color/darker_gray</item>
+        <item name="android:textColorHint">@android:color/darker_gray</item>
     </style>
+
+    <style name="Theme.WiFiHacker.Dark" parent="Theme.Material3.Dark.NoActionBar">
+        <!-- Primary brand color -->
+        <item name="colorPrimary">#BB86FC</item>
+        <item name="colorPrimaryVariant">#3700B3</item>
+        <item name="colorOnPrimary">@android:color/black</item>
+
+        <!-- Secondary brand color -->
+        <item name="colorSecondary">#03DAC5</item>
+        <item name="colorSecondaryVariant">#018786</item>
+        <item name="colorOnSecondary">@android:color/white</item>
+
+        <!-- Surface color -->
+        <item name="colorSurface">@android:color/black</item>
+        <item name="colorOnSurface">@android:color/white</item>
+        <item name="colorSurfaceVariant">#202124</item>
+        <item name="colorOnSurfaceVariant">#9AA0A6</item>
+
+        <!-- Outline -->
+        <item name="colorOutline">#9AA0A6</item>
+        <item name="colorOnOutline">@android:color/white</item>
+    </style>
+
 </resources>

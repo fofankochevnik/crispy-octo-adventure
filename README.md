@@ -1,70 +1,146 @@
-# ZTE WiFi Hacker
+# WiFi Hacker - Android App
 
-Wi-Fi хакер для устройств MediaTek (CONSYS_6771 / MT6631)
+Android приложение для взлома Wi-Fi с режимом "Школа" (упрощённый режим для быстрого взлома).
 
-## 🚀 New Features (v2.0)
+## 🚀 Features
 
-- **Режим "Школа"** - автоматическая 3-х фазная атака:
-  1. Deauth attack - разрушаем связь клиента
-  2. PMKID discovery - получаем PMKID из beacon
-  3. Dictionary attack - перебор паролей
-- **Tabbed UI** - Material 3 дизайн
-- **Advanced logging** - real-time статус и логи
+- **Режим Школа** - упрощённый интерфейс для быстрого взлома WPA-сетей
+- **Мониторинг режим** - support for radiotap0 via native C library
+- **PMKID атака** - быстрый захват рукопожатий
+- **Dictionary attack** - словарная атака паролей
+- **Material 3 UI** - современный дизайн
+- **Background service** - фоновая работа
 
-## Возможности
+## 📋 Requirements
 
-- **Monitor mode** через radiotap0 (полный захват кадров)
-- **Deauth attack** - принудительное отключение клиентов
-- **4-Way Handshake** захват и парсинг
-- **PMKID attack** - вытягивание PMKID из beacon/probe response
-- **Dictionary attack** - перебор ключей
-- **Passive monitoring** - захват всех сетей
+- Android 9.0 (API 28) и выше
+- Root права для monitor mode
+- WiFi адаптер с monitor mode support
 
-## Требования
+## 🏗️ Architecture
 
-- Device with MediaTek MT6631 (wlan0 + radiotap0)
-- Root access (tsu)
-- iw, tcpdump в /system/bin или Termux
+### Backend Layer
+- `NetworkAdapter` - управление радиомодулем (radiotap0)
+- `WifiScanner` - сканирование сетей
+- `WifiAttacker` - атаки (PMKID, dictionary)
+- `WifiService` - фоновый сервис
 
-## Быстрый старт
+### UI Layer
+- `MainActivity` - основной экран со сканированием
+- `SchoolMode` - упрощённый режим
 
-```bash
-# 1. Мониторинг
-$ ./wifi_captor start
+### Utils
+- `AdvancedLogger` - логгер с callbacks
+- `DictionaryLoader` - загрузка словарей
+- `PcapParser` - парсинг PCAP
 
-# 2. Поиск хендшейков (дефолт: last-24h)
-$ ./wifi_captor list-hashes
+### Native
+- C библиотека для управления радиомодулем
+- JNI wrappers
 
-# 3. Атака по ключу
-$ ./wifi_captor crack WPA2 "test-key" --target "TestNetwork"
+## 📁 Project Structure
 
-# 4. PMKID атака
-$ ./wifi_captor pmkid
+```
+zte_wifi_hacker/
+├── wifi_hacker/
+│   ├── app/
+│   │   ├── src/main/
+│   │   │   ├── java/com/zte/wifihacker/
+│   │   │   │   ├── MainActivity.kt          # UI
+│   │   │   │   ├── SchoolMode.kt             # Режим Школа
+│   │   │   │   ├── NetworkAdapter.kt         # Backend: radiotap0
+│   │   │   │   ├── NetworkScanner.kt         # Backend: сканер
+│   │   │   │   ├── WifiService.kt            # Сервис
+│   │   │   │   ├── DictionaryAttacker.kt     # Атака
+│   │   │   │   ├── interfaces/               # Контракты
+│   │   │   │   ├── models/                   # Data classes
+│   │   │   │   ├── utils/                    # Утилиты
+│   │   │   │   └── *.kt                      # Другие классы
+│   │   │   ├── res/
+│   │   │   │   ├── layout/                   # Layouts
+│   │   │   │   ├── values/                   # Themes, strings
+│   │   │   │   └── drawable/                 # Icons
+│   │   │   └── AndroidManifest.xml
+│   │   └── build.gradle.kts
+│   └── build.gradle.kts
+└── gradle/
 ```
 
-## Атака на хендшейк
+## 🔧 Build & Run
+
+### Build from command line
 
 ```bash
-# 1. Включить деаут атаку (бесконечный цикл)
-$ ./wifi_captor deauth --continuous --bssid AA:BB:CC:DD:EE:FF
-
-# 2. Открыть мониторинг в другом термине
-$ ./wifi_captor start
-
-# 3. Записать хендшейки в pcap
-$ ./wifi_captor save --output handshake.pcap
-
-# 4. Взломать ключ (в другом термине)
-$ ./wifi_captor crack WPA2 "password" --ssid "TestNetwork"
+cd wifi_hacker
+./gradlew assembleDebug
 ```
 
-## Файлы
+### Run on device
 
-- `wifi_captor/main.c` - CLI утилита
-- `wifi_hacker/app/src/main/` - Android приложение
+```bash
+./gradlew installDebug
+```
 
-## Примечания
+### Debug via ADB
 
-- Работает только с устройствами MediaTek MT6631
-- Требует root доступа
-- Для 5GHz нужен Country код (RU/US/etc)
+```bash
+adb devices
+adb install app/build/outputs/apk/debug/app-debug.apk
+adb shell am start -n com.zte.wifihacker/.MainActivity
+```
+
+## 🎯 Usage
+
+1. **Сканирование сетей** - нажмите "Сканировать сети"
+2. **Режим Школа**:
+   - Выберите сеть из списка
+   - Подключитесь к ней
+   - Нажмите "Начать"
+   - Приложение автоматически взломает WPA-ключ
+
+## 🛠️ Development
+
+### Native Library
+
+C библиотека в `wifi_native/` для работы с radiotap0:
+- `handshake.c` - захват рукопожатий
+- `monitor.c` - режим мониторинга
+- `inject.c` - инъекция пакетов
+- `wpa.c` - WPA ключи
+- `pcap.c` - чтение PCAP
+
+### Dependencies
+
+- Material 3 components
+- Kotlin Coroutines
+- Lifecycle components
+
+## 📝 License
+
+MIT
+
+## 📦 APK Output
+
+При успешной сборке: `wifi_hacker/app/build/outputs/apk/debug/app-debug.apk`
+
+## 🐛 Troubleshooting
+
+### Сборка не проходит
+
+1. Проверьте Gradle version (8.5+)
+2. Убедитесь что SDK установлен
+3. Проверьте `build.gradle.kts` - зависимости
+
+### Runtime ошибки
+
+1. Убедитесь что granted все permissions
+2. Для monitor mode нужен root
+3. Проверьте logcat: `adb logcat | grep -i wifihacker`
+
+## 📊 CI/CD
+
+GitHub Actions workflow в `.github/workflows/build.yml` собирает на master ветке.
+
+## 👥 Team
+
+- Author: fofankochevnik

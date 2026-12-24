@@ -1,84 +1,111 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView
+<com.google.android.material.card.MaterialCardView 
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginVertical="4dp"
+    android:layout_marginBottom="8dp"
     app:cardCornerRadius="8dp"
-    app:cardElevation="2dp"
-    android:clickable="true"
-    android:focusable="true">
+    app:cardElevation="1dp"
+    app:strokeWidth="1dp"
+    app:strokeColor="?attr/colorOutline">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:padding="12dp"
-        android:gravity="center_vertical">
+        android:padding="12dp">
 
-        <!-- Signal Strength -->
+        <!-- Signal Strength Indicator -->
+        <LinearLayout
+            android:layout_width="32dp"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center">
+
+            <ImageView
+                android:id="@+id/ivSignalFull"
+                android:layout_width="12dp"
+                android:layout_height="12dp"
+                android:src="@drawable/ic_signal_full"
+                android:visibility="gone"
+                app:tint="?attr/colorSuccess"
+                android:contentDescription="Signal full" />
+
+            <ImageView
+                android:id="@+id/ivSignalThree"
+                android:layout_width="12dp"
+                android:layout_height="12dp"
+                android:src="@drawable/ic_signal_three"
+                android:visibility="gone"
+                app:tint="?attr/colorPrimary"
+                android:contentDescription="Signal good" />
+
+            <ImageView
+                android:id="@+id/ivSignalTwo"
+                android:layout_width="12dp"
+                android:layout_height="12dp"
+                android:src="@drawable/ic_signal_two"
+                android:visibility="gone"
+                app:tint="?attr/colorWarning"
+                android:contentDescription="Signal weak" />
+
+            <ImageView
+                android:id="@+id/ivSignalOne"
+                android:layout_width="12dp"
+                android:layout_height="12dp"
+                android:src="@drawable/ic_signal_one"
+                android:visibility="visible"
+                app:tint="?attr/colorError"
+                android:contentDescription="Signal very weak" />
+
+        </LinearLayout>
+
+        <!-- Network Info -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:orientation="vertical">
-
-            <TextView
-                android:id="@+id/tvSignal"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="📶 85 dBm"
-                android:textSize="12sp"
-                android:textColor="#4CAF50"/>
+            android:orientation="vertical"
+            android:layout_marginStart="12dp">
 
             <TextView
                 android:id="@+id/tvSsid"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="School_Free"
+                android:text="Network Name"
                 android:textSize="14sp"
                 android:textStyle="bold"
-                android:layout_marginTop="4dp"/>
+                android:textColor="?attr/colorOnSurface" />
 
             <TextView
-                android:id="@+id/tvChannel"
-                android:layout_width="wrap_content"
+                android:id="@+id/tvBssid"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Ch: 6"
-                android:textSize="11sp"
-                android:textColor="@color/on_surface_variant"
-                android:layout_marginTop="2dp"/>
+                android:text="02:00:00:00:00:00"
+                android:textSize="12sp"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:layout_marginTop="2dp" />
+
+            <TextView
+                android:id="@+id/tvSignal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="-50 dBm"
+                android:textSize="12sp"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:layout_marginTop="4dp" />
 
         </LinearLayout>
 
-        <!-- BSSID -->
-        <TextView
-            android:id="@+id/tvBssid"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="AA:BB:CC:DD:EE:FF"
-            android:textSize="11sp"
-            android:textColor="@color/on_surface_variant"
-            android:gravity="end"/>
-
-        <!-- Status Indicator -->
-        <TextView
-            android:id="@+id/tvStatus"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="🔒"
-            android:textSize="14sp"
-            android:gravity="end"/>
-
-        <!-- Attack Button -->
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnAttackNetwork"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="⚡"
-            android:layout_marginStart="8dp"/>
+        <!-- Security Icon -->
+        <ImageView
+            android:id="@+id/ivSecurity"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:src="@drawable/ic_security_open"
+            app:tint="?attr/colorOnSurfaceVariant"
+            android:contentDescription="Security" />
 
     </LinearLayout>
 

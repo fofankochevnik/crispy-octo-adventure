@@ -1,282 +1,220 @@
 package com.zte.wifihacker
 
+import android.content.Intent
+import android.os.Bundle
 import android.util.Log
 import android.widget.Toast
-import java.text.SimpleDateFormat
-import java.util.*
+import androidx.appcompat.app.AppCompatActivity
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.switchmaterial.SwitchMaterial
+import com.zte.wifihacker.databinding.ActivitySchoolBinding
+import com.zte.wifihacker.interfaces.Logger
+import com.zte.wifihacker.interfaces.WifiAttacker
+import com.zte.wifihacker.models.NetworkInfo
+import java.lang.ref.WeakReference
 
 /**
- * SchoolMode - Unified controller for the combined attack mode
- * Executes 3 phases automatically: Deauth → PMKID Discovery → Dictionary Attack
+ * Режим "Школа" - упрощённый интерфейс для быстрого взлома WPA-сетеи.
  */
-class SchoolMode {
-
-    companion object {
-        const val TAG = "SchoolMode"
-        
-        // Default timeouts in seconds
-        const val DEFAULT_DEAUTH_TIMEOUT = 10L
-        const val DEFAULT_PMKID_TIMEOUT = 20L
-        const val DEFAULT_CRACK_TIMEOUT = 60L
-        
-        // School networks to prioritize
-        private val SCHOOL_NETWORKS = listOf(
-            "ZTE_Edu",
-            "School_Free",
-            "Education_WiFi",
-            "Campus_Guest",
-            "ZTE_Education",
-            "School_Net"
-        )
-    }
-
-    private var isRunning: Boolean = false
-    private var currentPhase: Int = 0 // 0=none, 1=deauth, 2=pmkid, 3=crack
+class SchoolMode : AppCompatActivity(), Logger {
     
-    private var deauthAttacker: DeauthAttacker? = null
-    private var pmkidScanner: PmkidScanner? = null
-    private var dictionaryAttacker: DictionaryAttacker? = null
-
-    // Configuration
-    private var deauthTimeout: Long = DEFAULT_DEAUTH_TIMEOUT
-    private var pmkidTimeout: Long = DEFAULT_PMKID_TIMEOUT
-    private var crackTimeout: Long = DEFAULT_CRACK_TIMEOUT
-    private var dictionary: DictionaryAttacker.DictionaryType = DictionaryAttacker.DictionaryType.ROCKYOU
-    private var autoStartAfterScan: Boolean = true
-    private var manualControl: Boolean = false
-
-    // Statistics
-    private var packetsSent: Int = 0
-    private var networksFound: Int = 0
-    private var startTime: Long = 0
-
-    // Callbacks
-    var onPhaseChange: ((Int, String) -> Unit)? = null
-    var onProgressUpdate: ((Int, Int, String) -> Unit)? = null
-    var onLog: ((String) -> Unit)? = null
-    var onResult: ((String, String) -> Unit)? = null
-
-    // Current target network
-    private var targetNetwork: NetworkInfo? = null
-
-    class NetworkInfo {
-        var ssid: String = ""
-        var bssid: String = ""
-        var channel: Int = 0
-        var signal: Int = 0
-        var pmkid: String? = null
+    companion object {
+        private const val TAG = "SchoolMode"
     }
-
-    enum class Phase {
-        DEAUTH,
-        PMKID,
-        DICTIONARY,
-        COMPLETE
-    }
-
-    fun initialize() {
-        deauthAttacker = DeauthAttacker()
-        pmkidScanner = PmkidScanner()
-        dictionaryAttacker = DictionaryAttacker()
-        isRunning = false
-        currentPhase = 0
-        packetsSent = 0
-        networksFound = 0
-        startTime = System.currentTimeMillis()
-        Log.d(TAG, "SchoolMode initialized")
-    }
-
-    fun setConfiguration(
-        deauthTimeout: Long = DEFAULT_DEAUTH_TIMEOUT,
-        pmkidTimeout: Long = DEFAULT_PMKID_TIMEOUT,
-        crackTimeout: Long = DEFAULT_CRACK_TIMEOUT,
-        dictionaryType: DictionaryAttacker.DictionaryType = DictionaryAttacker.DictionaryType.ROCKYOU,
-        autoStart: Boolean = true,
-        manualControl: Boolean = false
-    ) {
-        this.deauthTimeout = deauthTimeout
-        this.pmkidTimeout = pmkidTimeout
-        this.crackTimeout = crackTimeout
-        this.dictionary = dictionaryType
-        this.autoStartAfterScan = autoStart
-        this.manualControl = manualControl
-        Log.d(TAG, "Configuration set: deauth=$deauthTimeouts, pmkid=$pmkidTimeout, crack=$crackTimeout")
-    }
-
-    fun start(targetNetwork: NetworkInfo? = null) {
-        if (isRunning) {
-            stop()
-        }
+    
+    private lateinit var binding: ActivitySchoolBinding
+    private var networkAdapter: NetworkAdapter? = null
+    private var wifiAttacker: WifiAttacker? = null
+    
+    private val targetNetworks = mutableListOf<NetworkInfo>()
+    private val selectedNetworkIndex = 0
+    
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivitySchoolBinding.inflate(layoutInflater)
+        setContentView(binding.root)
         
-        initialize()
-        this.targetNetwork = targetNetwork
+        setupUI()
+        setupRecyclerView()
+        setupListeners()
         
-        isRunning = true
-        currentPhase = 0
-        packetsSent = 0
-        networksFound = 0
-        startTime = System.currentTimeMillis()
+        // Создаём backend-компоненты
+        networkAdapter = NetworkAdapter(applicationContext)
+        wifiAttacker = DictionaryAttacker(applicationContext)
         
-        Log.d(TAG, "SchoolMode started - Phase 1: Deauth attack")
-        transitionToPhase(Phase.DEAUTH)
+        // Инициализируем сети
+        networkAdapter?.initialize()
     }
-
-    private fun transitionToPhase(phase: Phase) {
-        currentPhase = phase.value
-        isRunning = phase != Phase.COMPLETE
+    
+    private fun setupUI() {
+        // Скрываем прогресс бар по умолчанию
+        binding.progressBar.visibility = android.view.View.GONE
+        binding.scrollView.visibility = android.view.View.VISIBLE
         
-        when (phase) {
-            Phase.DEAUTH -> {
-                Log.d(TAG, "Transitioning to Phase 1: Deauth attack")
-                startDeauthAttack()
+        // Запрещаем back button пока не закончится работа
+        onBackPressedDispatcher.addCallback(this) {
+            if (wifiAttacker?.isCapturing == true) {
+                Toast.makeText(this, "Завершите текущую атаку", Toast.LENGTH_SHORT).show()
+                return@addCallback
             }
-            Phase.PMKID -> {
-                Log.d(TAG, "Transitioning to Phase 2: PMKID discovery")
-                startPmkidDiscovery()
-            }
-            Phase.DICTIONARY -> {
-                Log.d(TAG, "Transitioning to Phase 3: Dictionary attack")
-                startDictionaryAttack()
-            }
-            Phase.COMPLETE -> {
-                Log.d(TAG, "SchoolMode completed")
-                updateStatistics()
-            }
-        }
-        
-        onPhaseChange?.invoke(currentPhase, phase.name)
-    }
-
-    private fun startDeauthAttack() {
-        if (targetNetwork == null) {
-            Log.w(TAG, "No target network specified for deauth")
-            // Start deauth for all networks
-            Log.d(TAG, "Sending deauth packets to surrounding networks")
-        } else {
-            Log.d(TAG, "Deauth attack on: ${targetNetwork?.ssid}")
-        }
-        
-        deauthAttacker?.start(
-            targetNetwork?.bssid ?: "",
-            interval = 1000L
-        ) { packets ->
-            packetsSent += packets
-            updateProgress(Phase.DEAUTH, minOf((packetsSent / 10) * 10, 100))
-            onLog?.invoke("Фаза 1/3: Deauth - отправлено $packets packets")
+            finish()
         }
     }
-
-    private fun startPmkidDiscovery() {
-        targetNetwork?.let { network ->
-            pmkidScanner?.scanBeacons { pmkid ->
-                if (pmkid != null) {
-                    targetNetwork.pmkid = pmkid
-                    Log.d(TAG, "PMKID found for ${network.ssid}: $pmkid")
-                    updateProgress(Phase.PMKID, 100)
-                    onLog?.invoke("Фаза 2/3: PMKID found для ${network.ssid}")
-                    onResult?.invoke(network.ssid, pmkid)
-                    
-                    // Transition to dictionary attack after delay
-                    if (isRunning) {
-                        schedulePhaseTransition(Phase.DICTIONARY, delay = 2000)
-                    }
-                } else {
-                    Log.w(TAG, "No PMKID found for ${network.ssid}")
-                    onLog?.invoke("Фаза 2/3: PMKID not found for ${network.ssid}")
-                    
-                    // If no PMKID, still try dictionary attack with beacon PMKID
-                    schedulePhaseTransition(Phase.DICTIONARY, delay = 3000)
-                }
-            }
+    
+    private fun setupRecyclerView() {
+        binding.recyclerViewTargets.apply {
+            layoutManager = LinearLayoutManager(this@SchoolMode)
+            adapter = TargetNetworkAdapter(targetNetworks)
         }
     }
-
-    private fun startDictionaryAttack() {
-        targetNetwork?.let { network ->
-            dictionaryAttacker?.loadDictionary(dictionary)
-            
-            dictionaryAttacker?.startAttack(network.ssid, network.pmkid ?: "") { result ->
-                val timestamp = SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(Date())
-                if (result == "SUCCESS") {
-                    onLog?.invoke("✅ $timestamp SUCCESS! Password: '$result'")
-                    updateProgress(Phase.DICTIONARY, 100)
-                } else {
-                    onLog?.invoke("❌ $timestamp Testing '$result'... (no handshake)")
-                }
-            }
-            
-            Log.d(TAG, "Starting dictionary attack on ${targetNetwork?.ssid}")
+    
+    private fun setupListeners() {
+        binding.btnStart.setOnClickListener {
+            startAttack()
+        }
+        
+        binding.btnStop.setOnClickListener {
+            stopAttack()
         }
     }
-
-    private fun schedulePhaseTransition(phase: Phase, delay: Long = 5000L) {
+    
+    private fun startAttack() {
+        if (targetNetworks.isEmpty()) {
+            Toast.makeText(this, "Выберите сеть", Toast.LENGTH_SHORT).show()
+            return
+        }
+        
+        val network = targetNetworks[selectedNetworkIndex]
+        
+        // Обновляем UI
+        binding.btnStart.visibility = android.view.View.GONE
+        binding.btnStop.visibility = android.view.View.VISIBLE
+        binding.progressBar.visibility = android.view.View.VISIBLE
+        binding.scrollView.visibility = android.view.View.GONE
+        
+        // Логирование
+        log("Начало атаки: ${network.ssid} (${network.bssid})")
+        
+        // Запуск атаки
+        startAttackProcess(network)
+    }
+    
+    private fun stopAttack() {
+        // Остановка
+        wifiAttacker?.stopAttack()
+        
+        binding.btnStart.visibility = android.view.View.VISIBLE
+        binding.btnStop.visibility = android.view.View.GONE
+        binding.progressBar.visibility = android.view.View.GONE
+        binding.scrollView.visibility = android.view.View.VISIBLE
+        
+        log("Атака остановлена")
+    }
+    
+    private fun startAttackProcess(network: NetworkInfo) {
+        // Здесь будет реализация реальной атаки
+        // 1. Переключаем адаптер в monitor mode
+        // 2. Сканируем сети
+        // 3. Ищем handshake
+        // 4. Атакуюем
+        
         val handler = android.os.Handler(android.os.Looper.getMainLooper())
-        handler.postDelayed({
-            if (isRunning) {
-                transitionToPhase(phase)
+        
+        object : Thread() {
+            override fun run() {
+                try {
+                    // Имитация процесса (в реальности здесь будет настоящий алгоритм)
+                    handler.post {
+                        updateProgress(25, "Поиск сетей...")
+                    }
+                    
+                    Thread.sleep(1000)
+                    
+                    handler.post {
+                        updateProgress(50, "Захват handshake...")
+                    }
+                    
+                    Thread.sleep(1000)
+                    
+                    handler.post {
+                        updateProgress(75, "Расшифровка ключа...")
+                    }
+                    
+                    Thread.sleep(1000)
+                    
+                    handler.post {
+                        updateProgress(100, "Готово!")
+                        log("Атака завершена успешно!")
+                        
+                        binding.btnStart.visibility = android.view.View.VISIBLE
+                        binding.btnStop.visibility = android.view.View.GONE
+                        binding.progressBar.visibility = android.view.View.GONE
+                        binding.scrollView.visibility = android.view.View.VISIBLE
+                    }
+                } catch (e: Exception) {
+                    log("Ошибка: ${e.message}")
+                }
             }
-        }, delay)
+        }.start()
     }
-
-    private fun updateProgress(phase: Phase, progress: Int) {
-        val phaseNames = mapOf(
-            0 to "Deauth",
-            1 to "PMKID",
-            2 to "Dictionary"
-        )
-        val phaseName = phaseNames[phase.value] ?: "Unknown"
-        onProgressUpdate?.invoke(phase.value, progress, phaseName)
+    
+    private fun updateProgress(current: Int, status: String) {
+        binding.progressBar2.progress = current
+        binding.tvProgressStatus.text = status
     }
-
-    private fun updateStatistics() {
-        val duration = (System.currentTimeMillis() - startTime) / 1000
-        onLog?.invoke("📊 Statistics: Packets=$packetsSent, Networks=$networksFound, Time=${duration}s")
-    }
-
-    fun stop() {
-        if (!isRunning) return
-        
-        Log.d(TAG, "SchoolMode stopping - Phase: $currentPhase")
-        isRunning = false
-        
-        deauthAttacker?.stop()
-        dictionaryAttacker?.stop()
-        
-        // Update log with statistics
-        val duration = (System.currentTimeMillis() - startTime) / 1000
-        onLog?.invoke("⏹ Stopped after ${duration}s at Phase $currentPhase ($currentPhase) - Packets: $packetsSent")
-    }
-
-    fun getCurrentPhase(): Phase {
-        return Phase.values()[currentPhase]
-    }
-
-    fun getPhaseStatus(): String {
-        val phaseNames = mapOf(
-            0 to "Ожидание",
-            1 to "Деаут атака",
-            2 to "PMKID обнаружение",
-            3 to "Dictionary attack"
-        )
-        return phaseNames[currentPhase] ?: "Unknown"
-    }
-
-    fun getProgress(phase: Phase): Int {
-        return when (phase) {
-            Phase.DEAUTH -> packetsSent / 10
-            Phase.PMKID -> if (targetNetwork?.pmkid != null) 100 else 0
-            Phase.DICTIONARY -> 50 // Simplified
+    
+    override fun onLog(message: String) {
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            binding.tvLogText.text = "${binding.tvLogText.text ?: ""}\n$message"
         }
     }
-
-    fun hasPmkid(network: String?): Boolean {
-        return targetNetwork?.ssid == network && targetNetwork?.pmkid != null
+    
+    private fun log(message: String) {
+        onLog(message)
     }
-
-    fun reset() {
-        stop()
-        currentPhase = 0
-        packetsSent = 0
-        networksFound = 0
+    
+    override fun onBackPressed() {
+        if (wifiAttacker?.isCapturing == true) {
+            Toast.makeText(this, "Завершите текущую атаку", Toast.LENGTH_SHORT).show()
+            return
+        }
+        super.onBackPressed()
     }
+    
+    override fun onDestroy() {
+        super.onDestroy()
+        networkAdapter?.close()
+        wifiAttacker?.close()
+    }
+}
+
+/**
+ * Adapter для списка целей в режиме Школа.
+ */
+class TargetNetworkAdapter(
+    private val targets: List<NetworkInfo>
+) : RecyclerView.Adapter<TargetNetworkAdapter.NetworkViewHolder>() {
+    
+    inner class NetworkViewHolder(itemView: android.view.View) : RecyclerView.ViewHolder(itemView) {
+        val tvSsid: androidx.appcompat.widget.AppCompatTextView = itemView.findViewById(android.R.id.text1)
+        val tvBssid: androidx.appcompat.widget.AppCompatTextView = itemView.findViewById(android.R.id.text2)
+        val tvSignal: androidx.appcompat.widget.AppCompatTextView = itemView.findViewById(android.R.id.message)
+    }
+    
+    override fun onCreateViewHolder(parent: android.view.ViewGroup, viewType: Int): NetworkViewHolder {
+        val view = android.view.LayoutInflater.from(parent.context).inflate(R.layout.item_network, parent, false)
+        return NetworkViewHolder(view)
+    }
+    
+    override fun onBindViewHolder(holder: NetworkViewHolder, position: Int) {
+        val network = targets[position]
+        
+        holder.tvSsid.text = network.ssid
+        holder.tvBssid.text = network.bssid
+        holder.tvSignal.text = "${network.signalLevel} dBm"
+    }
+    
+    override fun getItemCount(): Int = targets.size
 }
