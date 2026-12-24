@@ -1,44 +1,23 @@
-# Build files
+# Gradle
+.gradle/
 build/
-*/build/
-*.apk
-*.aab
-*/outputs/
-*/intermediates/
-*/generated/
+!gradle/wrapper/gradle-wrapper.jar
 
-# Native build
-libwifi_native.so
-build-*/
-
-# IDE
+# Android Studio
 .idea/
 *.iml
 *.ipr
 *.iws
-.DS_Store
-
-# Gradle
-.gradle/
+out/
 local.properties
 
 # OS
-*.swp
-*.swo
-*~
+.DS_Store
+Thumbs.db
 
 # Logs
 *.log
 logs/
 
-# Temporary
-*.tmp
-*.bak
-
-# Termux
-TERMUX_VERSION
-.termux/
-
-# PCAP files (large)
-*.pcap
-*.pcapng
+# Native build
+wifi_native/build/

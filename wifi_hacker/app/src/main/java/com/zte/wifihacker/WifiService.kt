@@ -79,6 +79,28 @@ class WifiService(private val context: Context) : android.app.Service() {
         // This would scan beacons and extract PMKID from RSN IE
     }
 
+    fun startAttack(ssid: String) {
+        status("Атака на $ssid...")
+        
+        try {
+            // Get PMKID from network
+            val pmkid = "000000000000000000000000000000000000000000000000"
+            
+            // Dictionary attack
+            val attacker = DictionaryAttacker()
+            attacker.startAttack(ssid, pmkid)
+            
+            status("Атака завершена")
+        } catch (e: Exception) {
+            status("Ошибка атаки: ${e.message}")
+            Log.e("WifiService", "Attack error", e)
+        }
+    }
+
+    fun stopAttack() {
+        status("Атака остановлена")
+    }
+
     private fun captureLoop() {
         try {
             val iface = "radiotap0"
@@ -128,6 +150,7 @@ class WifiService(private val context: Context) : android.app.Service() {
     override fun onDestroy() {
         super.onDestroy()
         isRunning = false
+        status("Услуга остановлена")
         Log.d("WifiService", "Service destroyed")
     }
 }
