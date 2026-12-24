@@ -20,13 +20,20 @@ jobs:
         distribution: 'temurin'
         cache: gradle
     
-    - name: Setup Gradle in wifi_hacker
+    - name: Build with Gradle
       working-directory: wifi_hacker
       run: |
-        chmod +x gradlew
-        ls -la gradlew
+        echo "Current directory: $(pwd)"
+        echo "Files in directory:"
+        ls -la
+        echo "gradlew:"
+        file gradlew
+        echo "gradle-wrapper.jar:"
+        file gradle/wrapper/gradle-wrapper.jar
+        cat gradle/wrapper/gradle-wrapper.properties
+        ./gradlew --version
     
-    - name: Build with Gradle
+    - name: Build APK
       working-directory: wifi_hacker
       run: ./gradlew assembleDebug --no-daemon
     
